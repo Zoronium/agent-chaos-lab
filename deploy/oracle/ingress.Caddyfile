@@ -1,6 +1,4 @@
 chaos-lab.advaitjain.com {
 	encode zstd gzip
-	reverse_proxy chaos-lab-site:8080 {
-		header_up X-Forwarded-Proto {scheme}
-	}
+	reverse_proxy chaos-lab-site:8080
 }

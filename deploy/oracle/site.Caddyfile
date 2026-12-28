@@ -13,6 +13,9 @@
 			path /grafana/api/ds/query
 		}
 		handle @query {
+			request_body {
+				max_size 64KB
+			}
 			reverse_proxy grafana:3000
 		}
 		@read method GET HEAD
