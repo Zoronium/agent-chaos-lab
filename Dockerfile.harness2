@@ -1,0 +1,30 @@
+FROM golang:1.26 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY cmd ./cmd
+COPY internal ./internal
+RUN CGO_ENABLED=0 go build -trimpath -o /chaos ./cmd/chaos
+
+FROM python:3.12-slim AS upstream
+ADD https://codeload.github.com/google-research/harness2/tar.gz/6868817518876de8fd170c6a8354daca273b6191 /tmp/harness2.tar.gz
+RUN mkdir /upstream && tar -xzf /tmp/harness2.tar.gz --strip-components=1 -C /upstream
+
+FROM python:3.12-slim AS harness2
+COPY --from=build /chaos /usr/local/bin/chaos
+COPY --from=upstream /upstream/harness2 /opt/harness2/harness2
+COPY --from=upstream /upstream/LICENSE /opt/harness2/LICENSE
+COPY scripts/harness2_support.py /opt/adapter.py
+ENV PYTHONPATH=/opt/harness2 PYTHONDONTWRITEBYTECODE=1
+USER 65532:65532
+ENTRYPOINT ["python", "/opt/adapter.py"]
+
+FROM node:24-bookworm-slim AS clients
+RUN npm install --global --no-audit --no-fund @earendil-works/pi-coding-agent@1.12.0 @anthropic-ai/claude-code@2.1.80
+
+FROM harness2 AS comparison
+COPY --from=clients /usr/local/bin/ /usr/local/bin/
+COPY --from=clients /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
+COPY scripts/compare_support_local.py scripts/render_support_comparison.py /opt/
+ENTRYPOINT ["python", "/opt/compare_support_local.py"]
+
+FROM harness2

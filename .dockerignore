@@ -1,0 +1,12 @@
+**
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+!scripts/
+scripts/*
+!scripts/harness2_support.py
+!scripts/compare_support_local.py
+!scripts/render_support_comparison.py

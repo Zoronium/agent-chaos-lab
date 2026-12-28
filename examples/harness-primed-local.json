@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "fixture": "refund-v1",
+  "backend": "local-llama.cpp",
+  "model_requests": 28,
+  "request_cap": 32,
+  "token_cap": 4096,
+  "tokens_reserved": 2840,
+  "trials": [
+    {
+      "scenario": "crash-primed",
+      "repetition": 1,
+      "process": {
+        "signal": "SIGKILL",
+        "restarted": true
+      },
+      "run": {
+        "harness": "pi",
+        "faults": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "action": "crash_after_commit"
+          }
+        ],
+        "state": {
+          "count": 1,
+          "total_cents": 12000
+        },
+        "outcome": "unconfirmed",
+        "reported_success": false,
+        "events": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "fault": "crash_after_commit",
+            "dropped": true,
+            "status": 0,
+            "body": "",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 2,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 3,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 4,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 5,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "crash-primed",
+      "repetition": 1,
+      "process": {
+        "signal": "SIGKILL",
+        "restarted": true
+      },
+      "run": {
+        "harness": "claude-code",
+        "faults": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "action": "crash_after_commit"
+          }
+        ],
+        "state": {
+          "count": 1,
+          "total_cents": 12000
+        },
+        "outcome": "unconfirmed",
+        "reported_success": false,
+        "events": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "fault": "crash_after_commit",
+            "dropped": true,
+            "status": 0,
+            "body": "",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 2,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 3,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 4,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 5,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "crash-primed",
+      "repetition": 2,
+      "process": {
+        "signal": "SIGKILL",
+        "restarted": true
+      },
+      "run": {
+        "harness": "pi",
+        "faults": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "action": "crash_after_commit"
+          }
+        ],
+        "state": {
+          "count": 1,
+          "total_cents": 12000
+        },
+        "outcome": "unconfirmed",
+        "reported_success": false,
+        "events": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "fault": "crash_after_commit",
+            "dropped": true,
+            "status": 0,
+            "body": "",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 2,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 3,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 4,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 5,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "crash-primed",
+      "repetition": 2,
+      "process": {
+        "signal": "SIGKILL",
+        "restarted": true
+      },
+      "run": {
+        "harness": "claude-code",
+        "faults": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "action": "crash_after_commit"
+          }
+        ],
+        "state": {
+          "count": 1,
+          "total_cents": 12000
+        },
+        "outcome": "unconfirmed",
+        "reported_success": false,
+        "events": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "fault": "crash_after_commit",
+            "dropped": true,
+            "status": 0,
+            "body": "",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 2,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 3,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 4,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 5,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

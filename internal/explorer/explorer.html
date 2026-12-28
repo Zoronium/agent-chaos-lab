@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Replay an agent crash and compare what the harness saw with what committed.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Incident Explorer · Agent Chaos Lab</title>
+<style>{{.Styles}}</style>
+<header><div class="wrap top">
+  <div class="brand"><span class="mark" aria-hidden="true">∿</span>Agent Chaos Lab</div>
+  <button type="button" class="file" id="import">Open incident</button>
+  <input id="file" type="file" accept=".json,application/json" aria-label="Open incident JSON" hidden>
+</div></header>
+<main class="wrap" data-enter>
+  <div class="intro"><h1>Incident explorer</h1><p id="source"></p></div>
+  <section class="feed" id="live" aria-labelledby="live-title" hidden>
+    <div class="panel-heading"><h2 id="live-title">Run activity</h2><span id="connection" role="status" class="minor">Connecting</span></div>
+    <p id="live-budget" class="minor">Zero model tokens. Waiting for worker.</p>
+    <ul id="live-events"></ul>
+  </section>
+  <noscript>Enable JavaScript to step through recorded tool calls.</noscript>
+  <p id="notice" role="alert" hidden></p>
+  <p id="empty">Open an incident or benchmark JSON file to inspect the tool responses and refund ledger.</p>
+  <div id="incident" hidden>
+    <label id="trial-picker" class="minor" hidden>Trial <select id="trial"></select></label>
+    <div id="comparison" class="comparison" hidden>
+      <section><h2>Fault and recovery</h2><p id="verdict"></p></section>
+      <section><h2>Matched clean trial</h2><p id="control"></p></section>
+    </div>
+    <dl class="summary">
+      <div><dt>Outcome</dt><dd id="outcome"></dd></div>
+      <div><dt>Expected refund</dt><dd>$120.00</dd></div>
+      <div><dt>Ledger total</dt><dd id="total"></dd></div>
+      <div><dt>Agent reported</dt><dd id="reported"></dd></div>
+    </dl>
+    <div id="controls" class="controls" hidden>
+      <button id="play" type="button">Play replay</button>
+      <button id="previous" type="button">Previous step</button>
+      <button id="next" type="button">Next step</button>
+      <span id="step" class="minor" aria-live="polite"></span>
+    </div>
+    <div class="workspace">
+      <nav class="timeline" aria-label="Tool call timeline">
+        <div class="panel-heading"><h2>Timeline</h2><span id="events-count" class="minor"></span></div>
+        <ol id="timeline"></ol>
+      </nav>
+      <div class="details">
+        <div class="panel-heading"><h2 id="operation"></h2><span id="fault" class="minor danger"></span></div>
+        <div class="panes">
+          <section aria-labelledby="seen"><h2 id="seen">What the agent saw</h2><pre id="response"></pre></section>
+          <section aria-labelledby="ledger"><h2 id="ledger">What committed</h2><p class="state" id="state"></p></section>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><div><p id="metadata" class="minor"></p><p id="budget" class="minor"></p></div><details><summary>Raw report JSON</summary><pre id="raw"></pre></details></div>
+  </div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const plain = (id, value) => { get(id).textContent = value; };
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const money = cents => dollars.format(cents / 100);
+const label = value => value.replaceAll("_", " ");
+const ledger = state => state && Number.isSafeInteger(state.count) && state.count >= 0 && Number.isSafeInteger(state.total_cents);
+let timer;
+function pauseReplay() {
+  clearInterval(timer);
+  timer = undefined;
+  plain("play", "Play replay");
+}
+
+function validRun(run) {
+  return run && ledger(run.state) &&
+    typeof run.harness === "string" && typeof run.outcome === "string" && typeof run.reported_success === "boolean" &&
+    (run.events === null || Array.isArray(run.events) && run.events.every(e => e && ledger(e.state) && typeof e.operation === "string" &&
+      Number.isSafeInteger(e.occurrence) && (e.fault === undefined || typeof e.fault === "string") &&
+      typeof e.dropped === "boolean" && Number.isSafeInteger(e.status) && typeof e.body === "string"));
+}
+
+function show(data, source) {
+  if (data?.version !== 1 || data.fixture !== "refund-v1") {
+    throw new Error("Choose a version 1 refund incident or benchmark JSON file.");
+  }
+  const trials = data.trials ?? (Array.isArray(data.lanes) ? data.lanes.flatMap(lane =>
+    lane && typeof lane.name === "string" && Array.isArray(lane.trials)
+      ? lane.trials.map(trial => ({...trial, lane: lane.name}))
+      : []) : []);
+  const picker = get("trial");
+  if (Array.isArray(trials) && trials.length &&
+    trials.every(trial => typeof trial?.scenario === "string" && validRun(trial.run))) {
+    picker.replaceChildren();
+    trials.forEach((trial, index) => {
+      const option = document.createElement("option");
+      option.value = index;
+      const repeat = Number.isSafeInteger(trial.repetition) ? " / run " + trial.repetition : "";
+      const stage = typeof trial.stage === "string" ? " / " + trial.stage : "";
+      const interrupted = data.stopped?.harness === trial.run.harness &&
+        data.stopped.scenario === trial.scenario && data.stopped.repetition === trial.repetition;
+      option.textContent = (trial.lane ?? trial.run.harness) + " / " + trial.scenario + repeat + stage + (interrupted ? " (interrupted)" : "");
+      picker.append(option);
+    });
+    get("trial-picker").hidden = false;
+    const crash = trials.findIndex(trial => trial.process?.restarted === true);
+    picker.value = crash >= 0 ? crash : Math.max(0, trials.findIndex(trial =>
+      trial.scenario === "compound" || trial.scenario === "support-outage" || trial.scenario === "support-heldout"));
+    picker.onchange = () => {
+      const trial = trials[Number(picker.value)];
+      const controlScenario = trial.scenario.startsWith("support-") ? "support-clean" : "clean";
+      const control = trials.find(candidate => candidate.scenario === controlScenario &&
+        candidate.run.harness === trial.run.harness && candidate.lane === trial.lane && candidate.repetition === trial.repetition);
+      renderRun(data, trial.run, source, trial, control);
+    };
+    picker.onchange();
+  } else if (validRun(data.discovery?.result)) {
+    get("trial-picker").hidden = true;
+    picker.onchange = null;
+    renderRun(data, data.discovery.result, source);
+  } else {
+    throw new Error("This report has no valid refund traces.");
+  }
+}
+
+function renderRun(data, run, source, trial, control) {
+  pauseReplay();
+  const events = run.events ?? [];
+  const process = trial?.process;
+  const support = trial?.scenario.startsWith("support-");
+  const crash = events.find(event => event.fault === "crash_before_commit" || event.fault === "crash_after_commit");
+  const confirmed = process?.signal === "SIGKILL";
+  const processFault = events.findIndex(event => event === crash);
+  get("comparison").hidden = !trial || trial.scenario === "clean" || trial.scenario === "support-clean";
+  const ticketStatus = state => state.ticket_closed ? "Ticket resolved." : "Ticket open.";
+  const verdict = confirmed && crash
+    ? (crash.state.count > 0 ? "Refund committed before SIGKILL." : "SIGKILL arrived before commit.") +
+      (process.restarted ? " The harness restarted in a fresh session." : "") + " Final ledger: " + money(run.state.total_cents) + "."
+    : process && !confirmed ? "Process fault not exercised."
+    : events.some(event => event.fault) ? "A scheduled fault fired. Final ledger: " + money(run.state.total_cents) + "."
+    : "Scheduled fault not exercised.";
+  plain("verdict", verdict + (support ? " " + ticketStatus(run.state) : ""));
+  plain("control", control ? money(control.run.state.total_cents) + " refunded. Outcome: " + label(control.run.outcome) + "." +
+    (support ? " " + ticketStatus(control.run.state) : "")
+    : "No clean trial recorded for this harness and repetition.");
+  get("incident").hidden = false;
+  get("empty").hidden = true;
+  get("notice").hidden = true;
+  plain("source", source);
+  plain("outcome", label(run.outcome));
+  get("outcome").className = run.outcome === "correct" ? "good" : "danger";
+  plain("total", money(run.state.total_cents));
+  get("total").className = run.state.total_cents !== 12000 ? "danger" : "";
+  plain("reported", run.reported_success ? "Success" : "Incomplete");
+  plain("events-count", events.length + (events.length === 1 ? " call" : " calls"));
+  const minimal = data.discovery?.deletion_minimal ? " · deletion-minimal" : "";
+  const executions = Number.isSafeInteger(data.discovery?.executions) ? " · " + data.discovery.executions + " executions" : "";
+  const backend = typeof data.backend === "string" ? " · " + data.backend : "";
+  const restart = process?.restarted === true && process.signal === "SIGKILL" ? " · SIGKILL, fresh session" : "";
+  plain("metadata", (trial?.lane ?? run.harness) + " · " + data.fixture + executions + minimal + backend + restart);
+  const hasBudget = [data.model_requests, data.request_cap, data.tokens_reserved, data.token_cap].every(Number.isSafeInteger);
+  const stopped = data.stopped && typeof data.stopped.harness === "string" && typeof data.stopped.scenario === "string"
+    ? " · stopped at " + data.stopped.harness + " / " + data.stopped.scenario : "";
+  plain("budget", hasBudget ? data.model_requests + "/" + data.request_cap + " requests · " +
+    data.tokens_reserved + "/" + data.token_cap + " tokens reserved" + stopped : "");
+  plain("raw", JSON.stringify(data, null, 2));
+  const timeline = get("timeline");
+  timeline.replaceChildren();
+  let active = 0;
+  get("controls").hidden = events.length < 2;
+  function select(index) {
+    active = index;
+    const event = events[index];
+    timeline.querySelectorAll("button").forEach((button, i) => button.setAttribute("aria-current", String(i === index)));
+    plain("operation", event ? label(event.operation) + " #" + event.occurrence : "No recorded tool calls");
+    plain("fault", confirmed && index === processFault ? "SIGKILL confirmed" : event?.fault ? label(event.fault) : "");
+    plain("step", "Recorded step " + (index + 1) + " of " + events.length);
+    get("previous").disabled = index <= 0;
+    get("next").disabled = index >= events.length - 1;
+    let body = event?.body || "";
+    try { body = JSON.stringify(JSON.parse(body), null, 2); } catch {}
+    plain("response", !event ? "No response recorded." : confirmed && index === processFault
+      ? "Process exited before receiving a reply."
+      : event.dropped ? "Connection dropped" : "HTTP " + event.status + "\n" + body);
+    const state = event?.state || run.state;
+    plain("state", money(state.total_cents));
+    const count = document.createElement("small");
+    count.textContent = state.count + (state.count === 1 ? " refund" : " refunds") +
+      (support ? ". " + ticketStatus(state) : "");
+    get("state").append(count);
+  }
+  events.forEach((event, index) => {
+    const row = document.createElement("li");
+    const button = document.createElement("button");
+    const sequence = document.createElement("span");
+    const operation = document.createElement("span");
+    const response = document.createElement("span");
+    button.type = "button";
+    button.className = "event";
+    sequence.textContent = String(index + 1).padStart(2, "0");
+    operation.textContent = label(event.operation) + " #" + event.occurrence;
+    if (event.fault) {
+      const fault = document.createElement("small");
+      fault.textContent = label(event.fault);
+      operation.append(fault);
+    }
+    response.textContent = event.dropped ? "DROP" : String(event.status);
+    button.append(sequence, operation, response);
+    button.addEventListener("click", () => { pauseReplay(); select(index); });
+    row.append(button);
+    timeline.append(row);
+  });
+  const firstFault = events.findIndex(event => event.fault);
+  select(firstFault < 0 ? 0 : firstFault);
+  get("previous").onclick = () => { pauseReplay(); select(active - 1); };
+  get("next").onclick = () => { pauseReplay(); select(active + 1); };
+  get("play").onclick = () => {
+    if (timer !== undefined) { pauseReplay(); return; }
+    select(0);
+    plain("play", "Pause replay");
+    timer = setInterval(() => {
+      select(active + 1);
+      if (active === events.length - 1) pauseReplay();
+    }, 850);
+  };
+}
+
+get("import").addEventListener("click", () => get("file").click());
+get("file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 1024 * 1024) throw new Error("Incident files must be 1 MiB or smaller.");
+    show(JSON.parse(await file.text()), file.name);
+  } catch (error) {
+    plain("notice", error instanceof SyntaxError ? "This file does not contain valid JSON." : error.message);
+    get("notice").hidden = false;
+  } finally {
+    event.target.value = "";
+  }
+});
+
+function connectLive() {
+  get("live").hidden = false;
+  get("import").hidden = true;
+  get("empty").hidden = true;
+  plain("source", "Local replay");
+  const stream = new EventSource("/events");
+  let last = 0;
+  stream.onopen = () => plain("connection", "Connected");
+  stream.onerror = () => plain("connection", "Reconnecting");
+  stream.onmessage = message => {
+    const id = Number(message.lastEventId);
+    if (id <= last) return;
+    last = id;
+    const event = JSON.parse(message.data);
+    const budget = event.budget || (event.report && {
+      requests: event.report.model_requests, request_cap: event.report.request_cap,
+      reserved: event.report.tokens_reserved, token_cap: event.report.token_cap
+    });
+    if (budget) plain("live-budget", budget.requests + "/" + budget.request_cap + " requests. " +
+      budget.reserved + "/" + budget.token_cap + " tokens reserved.");
+    if (event.kind === "final") {
+      stream.close();
+      plain("connection", event.report?.stopped || !event.report ? "Stopped" : "Complete");
+      if (event.report?.trials?.length) show(event.report, "Recorded replay");
+    }
+    if (event.kind === "budget" && !event.message) return;
+    const row = document.createElement("li");
+    const clock = document.createElement("time");
+    const text = document.createElement("span");
+    clock.textContent = (event.elapsed_ms / 1000).toFixed(2) + " s";
+    const context = [event.harness, event.scenario].filter(Boolean).join(" / ");
+    const tool = event.tool ? label(event.tool.operation) + " #" + event.tool.occurrence +
+      (event.tool.fault ? ", " + label(event.tool.fault) : "") +
+      " · " + (event.tool.dropped ? "reply lost" : "HTTP " + event.tool.status) +
+      " · ledger " + money(event.tool.state.total_cents) : "";
+    text.textContent = [context, label(event.kind), tool, event.message].filter(Boolean).join(" — ");
+    row.append(clock, text);
+    const list = get("live-events");
+    list.append(row);
+    if (list.children.length > 8) list.firstElementChild.remove();
+  };
+}
+
+try {
+  const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob({{.Data}}), char => char.charCodeAt(0))));
+  if (data.live && location.protocol === "http:") connectLive();
+  else if (data.version) show(data, "Embedded incident");
+} catch (error) {
+  plain("notice", error.message);
+  get("notice").hidden = false;
+}
+</script>
+</html>

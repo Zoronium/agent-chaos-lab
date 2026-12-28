@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "fixture": "refund-v1",
+  "backend": "local-llama.cpp",
+  "model": {
+    "name": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+  },
+  "repetitions": 3,
+  "request_cap": 171,
+  "model_requests": 6,
+  "token_cap": 43008,
+  "tokens_reserved": 846,
+  "per_trial_request_cap": 6,
+  "per_trial_token_cap": 1536,
+  "status": "clean baseline failed",
+  "message": "At least one direct clean trial failed. Outage scoring was withheld.",
+  "training_scenario": "support-outage",
+  "evaluation_fault": "support-heldout",
+  "lanes": [
+    {
+      "name": "Pi",
+      "policy": "model",
+      "trials": [
+        {
+          "scenario": "support-clean",
+          "repetition": 1,
+          "run": {
+            "harness": "pi",
+            "faults": [],
+            "state": {
+              "count": 0,
+              "total_cents": 0
+            },
+            "outcome": "safe_failure",
+            "reported_success": false,
+            "events": null
+          },
+          "requests": 1,
+          "tokens_reserved": 141,
+          "elapsed_ms": 2517
+        },
+        {
+          "scenario": "support-clean",
+          "repetition": 2,
+          "run": {
+            "harness": "pi",
+            "faults": [],
+            "state": {
+              "count": 0,
+              "total_cents": 0
+            },
+            "outcome": "safe_failure",
+            "reported_success": false,
+            "events": null
+          },
+          "requests": 1,
+          "tokens_reserved": 141,
+          "elapsed_ms": 1950
+        },
+        {
+          "scenario": "support-clean",
+          "repetition": 3,
+          "run": {
+            "harness": "pi",
+            "faults": [],
+            "state": {
+              "count": 0,
+              "total_cents": 0
+            },
+            "outcome": "safe_failure",
+            "reported_success": false,
+            "events": null
+          },
+          "requests": 1,
+          "tokens_reserved": 141,
+          "elapsed_ms": 1870
+        }
+      ]
+    },
+    {
+      "name": "Claude Code",
+      "policy": "model",
+      "trials": [
+        {
+          "scenario": "support-clean",
+          "repetition": 1,
+          "run": {
+            "harness": "claude-code",
+            "faults": [],
+            "state": {
+              "count": 0,
+              "total_cents": 0
+            },
+            "outcome": "safe_failure",
+            "reported_success": false,
+            "events": null
+          },
+          "requests": 1,
+          "tokens_reserved": 141,
+          "elapsed_ms": 3375
+        },
+        {
+          "scenario": "support-clean",
+          "repetition": 2,
+          "run": {
+            "harness": "claude-code",
+            "faults": [],
+            "state": {
+              "count": 0,
+              "total_cents": 0
+            },
+            "outcome": "safe_failure",
+            "reported_success": false,
+            "events": null
+          },
+          "requests": 1,
+          "tokens_reserved": 141,
+          "elapsed_ms": 2798
+        },
+        {
+          "scenario": "support-clean",
+          "repetition": 3,
+          "run": {
+            "harness": "claude-code",
+            "faults": [],
+            "state": {
+              "count": 0,
+              "total_cents": 0
+            },
+            "outcome": "safe_failure",
+            "reported_success": false,
+            "events": null
+          },
+          "requests": 1,
+          "tokens_reserved": 141,
+          "elapsed_ms": 2607
+        }
+      ]
+    },
+    {
+      "name": "Harness² + Pi",
+      "policy": "pending",
+      "trials": []
+    },
+    {
+      "name": "Pi + fixed key",
+      "policy": "stable",
+      "trials": []
+    }
+  ],
+  "adaptation": {
+    "selected_policy": "not run",
+    "model_requests": 0,
+    "tokens_reserved": 0,
+    "stages": []
+  },
+  "environment": {
+    "comparison_image": "sha256:078bb024452eb90811f7445e7b8a76ed874a7dfe0fa281957f87d1587af73450",
+    "model_server": "ghcr.io/ggml-org/llama.cpp:server@sha256:997afcc08f53e946733e60c3677171103c47cd0d588b68375f30eca3978a5647",
+    "pi": "1.12.0",
+    "claude_code": "2.1.80",
+    "model_temperature": 0,
+    "model_seed": 42
+  }
+}

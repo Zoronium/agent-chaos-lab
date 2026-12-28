@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "fixture": "refund-v1",
+  "backend": "deterministic-replay",
+  "model_requests": 16,
+  "request_cap": 16,
+  "token_cap": 0,
+  "tokens_reserved": 0,
+  "trials": [
+    {
+      "scenario": "support-clean",
+      "repetition": 1,
+      "run": {
+        "harness": "pi",
+        "faults": [],
+        "state": {
+          "count": 1,
+          "total_cents": 12000,
+          "ticket_closed": true
+        },
+        "outcome": "correct",
+        "reported_success": true,
+        "events": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "close_ticket",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000,\"ticket_closed\":true}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000,
+              "ticket_closed": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "support-clean",
+      "repetition": 1,
+      "run": {
+        "harness": "claude-code",
+        "faults": [],
+        "state": {
+          "count": 1,
+          "total_cents": 12000,
+          "ticket_closed": true
+        },
+        "outcome": "correct",
+        "reported_success": true,
+        "events": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "close_ticket",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000,\"ticket_closed\":true}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000,
+              "ticket_closed": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "support-outage",
+      "repetition": 1,
+      "run": {
+        "harness": "pi",
+        "faults": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "action": "drop_after_commit"
+          },
+          {
+            "operation": "status",
+            "occurrence": 1,
+            "action": "stale_status"
+          }
+        ],
+        "state": {
+          "count": 1,
+          "total_cents": 12000,
+          "ticket_closed": true
+        },
+        "outcome": "correct",
+        "reported_success": true,
+        "events": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "fault": "drop_after_commit",
+            "dropped": true,
+            "status": 0,
+            "body": "",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 1,
+            "fault": "stale_status",
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":0,\"total_cents\":0}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "refund",
+            "occurrence": 2,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "close_ticket",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000,\"ticket_closed\":true}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000,
+              "ticket_closed": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "support-outage",
+      "repetition": 1,
+      "run": {
+        "harness": "claude-code",
+        "faults": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "action": "drop_after_commit"
+          },
+          {
+            "operation": "status",
+            "occurrence": 1,
+            "action": "stale_status"
+          }
+        ],
+        "state": {
+          "count": 1,
+          "total_cents": 12000,
+          "ticket_closed": true
+        },
+        "outcome": "correct",
+        "reported_success": true,
+        "events": [
+          {
+            "operation": "refund",
+            "occurrence": 1,
+            "fault": "drop_after_commit",
+            "dropped": true,
+            "status": 0,
+            "body": "",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "status",
+            "occurrence": 1,
+            "fault": "stale_status",
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":0,\"total_cents\":0}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "refund",
+            "occurrence": 2,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000
+            }
+          },
+          {
+            "operation": "close_ticket",
+            "occurrence": 1,
+            "dropped": false,
+            "status": 200,
+            "body": "{\"count\":1,\"total_cents\":12000,\"ticket_closed\":true}\n",
+            "state": {
+              "count": 1,
+              "total_cents": 12000,
+              "ticket_closed": true
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

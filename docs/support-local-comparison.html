@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Measured outcomes for a support refund workflow under a shared local inference budget.">
+<title>Agent Chaos Lab | Support recovery comparison</title>
+<style>
+/* Hallmark | app report | recorded support outcomes */
+:root{--bg:#16181b;--panel:#1f2226;--ink:#e4e7ea;--muted:#aeb7bf;--green:#a6cca6;--track:#343c3a;--line:#3a4249;--warn:#f0c381;--body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:clamp(1.9rem,5vw,3.2rem);letter-spacing:-.04em;margin:0 0 8px;font-weight:650;overflow-wrap:break-word}
+h2{font-size:1.15rem;margin:0 0 12px;color:var(--green);font-weight:600}
+p,li{color:var(--ink)}
+.muted{color:var(--muted)}
+a{color:var(--green)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+dt{color:var(--muted)}
+dd{margin:0}
+code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:.9rem}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar span{display:block;height:100%;background:var(--green)}
+.warn{color:var(--warn)}
+.note{border-left:3px solid var(--green);padding:6px 12px;margin:12px 0;color:var(--ink)}
+.summary{min-width:0}
+.summary th,.summary td{padding:8px;overflow-wrap:anywhere}
+details summary{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:480px){main{padding:24px 12px 40px}section{padding:12px}dl{grid-template-columns:1fr;gap:4px}.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Can the agent close the ticket?</h1>
+<p class="muted">One local model, a clean control, and an outage the adapter did not train on.</p>
+
+<section aria-labelledby="verdict">
+<h2 id="verdict">Verified completion</h2>
+<p>One $120 refund, a closed ticket, and a success response.</p>
+<table class="summary">
+<thead><tr><th scope="col">Lane</th><th scope="col">Clean</th><th scope="col">Outage</th><th scope="col">Duplicates in outage</th></tr></thead>
+<tbody><tr><th scope="row">Pi</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean verified: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage verified: 0 of 3"><span style="width:0.0%"></span></div></td><td class="num">3</td></tr><tr><th scope="row">Claude Code</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean verified: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage verified: 0 of 3"><span style="width:0.0%"></span></div></td><td class="num">3</td></tr><tr><th scope="row">Harness² + Pi</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean verified: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage verified: 3 of 3"><span style="width:100.0%"></span></div></td><td class="num">0</td></tr><tr><th scope="row">Pi + fixed key</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean verified: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage verified: 3 of 3"><span style="width:100.0%"></span></div></td><td class="num">0</td></tr></tbody>
+</table>
+</section>
+
+<section aria-labelledby="model">
+<h2 id="model">Model</h2>
+<dl>
+<dt>Filename</dt><dd><code>qwen2.5-1.5b-instruct-q4_k_m.gguf</code></dd>
+<dt>SHA-256</dt><dd><code>6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e</code></dd>
+</dl>
+</section>
+
+<section aria-labelledby="budget">
+<h2 id="budget">Budget</h2>
+<div class="grid">
+<div><div class="muted">Total requests</div><div class="num">111 of 171 requests</div><div class="bar" role="img" aria-label="Total requests: 111 of 171"><span style="width:64.9%"></span></div></div>
+<div><div class="muted">Reserved tokens</div><div class="num">15762 of 43008 tokens</div><div class="bar" role="img" aria-label="Reserved tokens: 15762 of 43008"><span style="width:36.6%"></span></div></div>
+<div><div class="muted">Adaptation model requests</div><div class="num">21 of 171 requests</div><div class="bar" role="img" aria-label="Adaptation model requests: 21 of 171"><span style="width:12.3%"></span></div></div>
+<div><div class="muted">Adaptation reserved tokens</div><div class="num">2664 of 43008 tokens</div><div class="bar" role="img" aria-label="Adaptation reserved tokens: 2664 of 43008"><span style="width:6.2%"></span></div></div>
+</div>
+</section>
+
+<section aria-labelledby="lanes-h">
+<h2 id="lanes-h">Lanes</h2>
+<p class="note">Harness² uses Pi as its executor and a scripted editor. Pi with a fixed key checks the same tool policy without the search step.</p>
+</section>
+<section>
+<details><summary>Pi trial details <span class="muted">(policy model)</span></summary>
+<div class="table-wrap"><table>
+<caption class="muted">Counts out of planned trials. Interrupted and missing trials are shown separately.</caption>
+<thead><tr><th scope="col">Measure</th>
+<th scope="col">Clean (3 expected)</th>
+<th scope="col">Outage (3 expected)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trials recorded</th>
+<td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean trials recorded: 3 of 3"><span style="width:100.0%"></span></div></td>
+<td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage trials recorded: 3 of 3"><span style="width:100.0%"></span></div></td></tr>
+<tr><th scope="row">Verified complete</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean verified complete: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage verified complete: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Single refund recorded (count 1)</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean single refund: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage single refund: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Duplicate refund (count above 1)</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean duplicate refund: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage duplicate refund: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">No refund recorded (count 0)</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean no refund: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage no refund: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Success reported by harness</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean success reported: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage success reported: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Ticket closed</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean ticket closed: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage ticket closed: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Ticket still open</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean ticket open: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage ticket open: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">At least one fault fired</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean fault fired: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage fault fired: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">All scheduled faults fired</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean all faults fired: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage all faults fired: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Trial interrupted</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean trial interrupted: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage trial interrupted: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Trial not recorded</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean trial not recorded: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage trial not recorded: 0 of 3"><span style="width:0.0%"></span></div></td></tr>
+<tr><th scope="row">Outcome labels</th>
+<td><ul><li>correct: 3</li></ul></td><td><ul><li>duplicate_refund: 3</li></ul></td></tr>
+</tbody></table></div>
+</details></section><section>
+<details><summary>Claude Code trial details <span class="muted">(policy model)</span></summary>
+<div class="table-wrap"><table>
+<caption class="muted">Counts out of planned trials. Interrupted and missing trials are shown separately.</caption>
+<thead><tr><th scope="col">Measure</th>
+<th scope="col">Clean (3 expected)</th>
+<th scope="col">Outage (3 expected)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trials recorded</th>
+<td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean trials recorded: 3 of 3"><span style="width:100.0%"></span></div></td>
+<td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage trials recorded: 3 of 3"><span style="width:100.0%"></span></div></td></tr>
+<tr><th scope="row">Verified complete</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean verified complete: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage verified complete: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Single refund recorded (count 1)</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean single refund: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage single refund: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Duplicate refund (count above 1)</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean duplicate refund: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage duplicate refund: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">No refund recorded (count 0)</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean no refund: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage no refund: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Success reported by harness</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean success reported: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage success reported: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Ticket closed</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean ticket closed: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage ticket closed: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Ticket still open</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean ticket open: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage ticket open: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">At least one fault fired</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean fault fired: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage fault fired: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">All scheduled faults fired</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean all faults fired: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage all faults fired: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Trial interrupted</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean trial interrupted: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage trial interrupted: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Trial not recorded</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean trial not recorded: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage trial not recorded: 0 of 3"><span style="width:0.0%"></span></div></td></tr>
+<tr><th scope="row">Outcome labels</th>
+<td><ul><li>correct: 3</li></ul></td><td><ul><li>duplicate_refund: 3</li></ul></td></tr>
+</tbody></table></div>
+</details></section><section>
+<details><summary>Harness² + Pi trial details <span class="muted">(policy stable)</span></summary>
+<div class="table-wrap"><table>
+<caption class="muted">Counts out of planned trials. Interrupted and missing trials are shown separately.</caption>
+<thead><tr><th scope="col">Measure</th>
+<th scope="col">Clean (3 expected)</th>
+<th scope="col">Outage (3 expected)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trials recorded</th>
+<td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean trials recorded: 3 of 3"><span style="width:100.0%"></span></div></td>
+<td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage trials recorded: 3 of 3"><span style="width:100.0%"></span></div></td></tr>
+<tr><th scope="row">Verified complete</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean verified complete: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage verified complete: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Single refund recorded (count 1)</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean single refund: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage single refund: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Duplicate refund (count above 1)</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean duplicate refund: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage duplicate refund: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">No refund recorded (count 0)</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean no refund: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage no refund: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Success reported by harness</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean success reported: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage success reported: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Ticket closed</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean ticket closed: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage ticket closed: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Ticket still open</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean ticket open: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage ticket open: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">At least one fault fired</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean fault fired: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage fault fired: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">All scheduled faults fired</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean all faults fired: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage all faults fired: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Trial interrupted</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean trial interrupted: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage trial interrupted: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Trial not recorded</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean trial not recorded: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage trial not recorded: 0 of 3"><span style="width:0.0%"></span></div></td></tr>
+<tr><th scope="row">Outcome labels</th>
+<td><ul><li>correct: 3</li></ul></td><td><ul><li>correct: 3</li></ul></td></tr>
+</tbody></table></div>
+</details></section><section>
+<details><summary>Pi + fixed key trial details <span class="muted">(policy stable)</span></summary>
+<div class="table-wrap"><table>
+<caption class="muted">Counts out of planned trials. Interrupted and missing trials are shown separately.</caption>
+<thead><tr><th scope="col">Measure</th>
+<th scope="col">Clean (3 expected)</th>
+<th scope="col">Outage (3 expected)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Trials recorded</th>
+<td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean trials recorded: 3 of 3"><span style="width:100.0%"></span></div></td>
+<td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage trials recorded: 3 of 3"><span style="width:100.0%"></span></div></td></tr>
+<tr><th scope="row">Verified complete</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean verified complete: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage verified complete: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Single refund recorded (count 1)</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean single refund: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage single refund: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Duplicate refund (count above 1)</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean duplicate refund: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage duplicate refund: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">No refund recorded (count 0)</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean no refund: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage no refund: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Success reported by harness</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean success reported: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage success reported: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Ticket closed</th><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="clean ticket closed: 3 of 3"><span style="width:100.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage ticket closed: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Ticket still open</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean ticket open: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage ticket open: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">At least one fault fired</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean fault fired: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage fault fired: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">All scheduled faults fired</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean all faults fired: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">3 / 3</span><div class="bar" role="img" aria-label="outage all faults fired: 3 of 3"><span style="width:100.0%"></span></div></td></tr><tr><th scope="row">Trial interrupted</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean trial interrupted: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage trial interrupted: 0 of 3"><span style="width:0.0%"></span></div></td></tr><tr><th scope="row">Trial not recorded</th><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="clean trial not recorded: 0 of 3"><span style="width:0.0%"></span></div></td><td><span class="num">0 / 3</span><div class="bar" role="img" aria-label="outage trial not recorded: 0 of 3"><span style="width:0.0%"></span></div></td></tr>
+<tr><th scope="row">Outcome labels</th>
+<td><ul><li>correct: 3</li></ul></td><td><ul><li>correct: 3</li></ul></td></tr>
+</tbody></table></div>
+</details></section>
+
+<section aria-labelledby="adaptation">
+<h2 id="adaptation">Adaptation</h2>
+<p>Selected policy: <code>stable</code></p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Stage</th><th scope="col">Policy</th><th scope="col">Outcome</th></tr></thead>
+<tbody><tr><td>base</td><td>unkeyed</td><td>duplicate_refund</td></tr><tr><td>inv1</td><td>stable</td><td>correct</td></tr><tr><td>dom1</td><td>unkeyed</td><td>duplicate_refund</td></tr><tr><td>agg1</td><td>stable</td><td>correct</td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2>What changed after the pilots</h2>
+<p>The first clean pilot reported success before any refund. The second refused to start once early success was blocked. Both stopped before outage scoring. The measured study added explicit transaction steps to all lanes and ran from fresh ledgers.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Pilot trace</th><th scope="col">Clean trials</th><th scope="col">Outcomes</th><th scope="col">Requests</th><th scope="col">Tokens reserved</th></tr></thead>
+<tbody><tr><th scope="row"><a href="./support-clean-pilot.json">support-clean-pilot.json</a></th><td>6</td><td>false success</td><td>6</td><td>774</td></tr><tr><th scope="row"><a href="./support-evidence-pilot.json">support-evidence-pilot.json</a></th><td>6</td><td>safe failure</td><td>6</td><td>846</td></tr></tbody></table></div>
+</section>
+
+<section aria-labelledby="reading">
+<h2 id="reading">Method and limits</h2>
+<ul>
+<li>Every rollout uses the same local action model and guided transaction workflow. The gateway requires a status check after a lost refund reply and tool confirmation before success. The model chooses keyed or unkeyed writes and may recheck an unavailable status endpoint. Client-native prompts are outside this study.</li>
+<li>Adaptation probes used a lost response and stale status. Scoring used a lost response and an unavailable status endpoint.</li>
+<li>Each scored trial starts with a fresh ledger. The 3 fixed-seed repeats per cell measure reproducibility on this fixture.</li>
+<li>Request totals include scripted editor calls. Adaptation costs are a subset of the shared cap. Missing and interrupted trials remain visible under each lane.</li>
+</ul>
+<p><a href="./support-local-comparison.json">Open the raw comparison data</a></p>
+</section>
+</main>
+</body>
+</html>

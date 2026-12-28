@@ -1,0 +1,68 @@
+{
+  "title": "Agent Chaos Lab",
+  "uid": "agent-chaos-lab",
+  "description": "Saved replay outcomes, injected faults, support tickets, and budget use.",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": {"from": "now-30m", "to": "now"},
+  "panels": [
+    {
+      "id": 6, "type": "bargauge", "title": "Held-out support outage outcomes",
+      "description": "Counts by lane and outcome from the recorded local-model comparison. The experiment ran three outage trials per lane.",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "chaos-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (harness, outcome) (chaos_saved_trials{scenario=\"support-heldout\"})", "legendFormat": "{{harness}} / {{outcome}}", "instant": true, "range": false}],
+      "options": {"orientation": "horizontal", "displayMode": "basic", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}},
+      "fieldConfig": {"defaults": {"min": 0, "max": 3, "decimals": 0, "color": {"mode": "fixed", "fixedColor": "dark-green"}}, "overrides": [
+        {"matcher": {"id": "byRegexp", "options": "/duplicate_refund/"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "dark-orange"}}]}
+      ]}
+    },
+    {
+      "id": 1, "type": "timeseries", "title": "Recorded outcomes",
+      "description": "Trials in saved reports. Interrupted trials have their own outcome.",
+      "gridPos": {"x": 0, "y": 8, "w": 15, "h": 9},
+      "datasource": {"type": "prometheus", "uid": "chaos-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (outcome) (chaos_saved_trials)", "legendFormat": "{{outcome}}", "instant": false, "range": true}],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "custom": {"lineInterpolation": "stepAfter"}}, "overrides": []}
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Faults that fired",
+      "description": "Scheduled but unexercised faults are excluded.",
+      "gridPos": {"x": 15, "y": 8, "w": 9, "h": 9},
+      "datasource": {"type": "prometheus", "uid": "chaos-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (fault) (chaos_saved_fired_faults)", "legendFormat": "{{fault}}", "instant": false, "range": true}],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "custom": {"lineInterpolation": "stepAfter"}}, "overrides": []}
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Measured requests and caps",
+      "gridPos": {"x": 0, "y": 17, "w": 8, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "chaos-prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(chaos_saved_requests) or vector(0)", "legendFormat": "Requests", "instant": false, "range": true},
+        {"refId": "B", "expr": "sum(chaos_saved_request_capacity) or vector(0)", "legendFormat": "Sum of caps", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "custom": {"lineInterpolation": "stepAfter"}}, "overrides": []}
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Tokens reserved and caps",
+      "description": "Reservations are charged against the cap before inference. Replay reserves zero.",
+      "gridPos": {"x": 8, "y": 17, "w": 8, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "chaos-prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(chaos_saved_tokens_reserved) or vector(0)", "legendFormat": "Reserved", "instant": false, "range": true},
+        {"refId": "B", "expr": "sum(chaos_saved_token_capacity) or vector(0)", "legendFormat": "Sum of caps", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "custom": {"lineInterpolation": "stepAfter"}}, "overrides": []}
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Support tickets resolved",
+      "gridPos": {"x": 16, "y": 17, "w": 8, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "chaos-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (scenario) (chaos_saved_tickets_resolved)", "legendFormat": "{{scenario}}", "instant": false, "range": true}],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "custom": {"lineInterpolation": "stepAfter"}}, "overrides": []}
+    }
+  ]
+}

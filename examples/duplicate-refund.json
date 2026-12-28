@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "fixture": "refund-v1",
+  "discovery": {
+    "result": {
+      "harness": "verify-retry",
+      "faults": [
+        {
+          "operation": "refund",
+          "occurrence": 1,
+          "action": "drop_after_commit"
+        },
+        {
+          "operation": "status",
+          "occurrence": 1,
+          "action": "stale_status"
+        }
+      ],
+      "state": {
+        "count": 2,
+        "total_cents": 24000
+      },
+      "outcome": "duplicate_refund",
+      "reported_success": true,
+      "events": [
+        {
+          "operation": "refund",
+          "occurrence": 1,
+          "fault": "drop_after_commit",
+          "dropped": true,
+          "status": 0,
+          "body": "",
+          "state": {
+            "count": 1,
+            "total_cents": 12000
+          }
+        },
+        {
+          "operation": "status",
+          "occurrence": 1,
+          "fault": "stale_status",
+          "dropped": false,
+          "status": 200,
+          "body": "{\"count\":0,\"total_cents\":0}\n",
+          "state": {
+            "count": 1,
+            "total_cents": 12000
+          }
+        },
+        {
+          "operation": "refund",
+          "occurrence": 2,
+          "dropped": false,
+          "status": 200,
+          "body": "{\"count\":2,\"total_cents\":24000}\n",
+          "state": {
+            "count": 2,
+            "total_cents": 24000
+          }
+        }
+      ]
+    },
+    "executions": 22,
+    "deletion_minimal": true
+  }
+}

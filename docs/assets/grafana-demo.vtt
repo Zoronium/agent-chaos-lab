@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00.000 --> 00:02.000
+The Grafana demo starts with no saved reports.
+
+00:02.000 --> 00:07.750
+Recorded benchmark reports enter the demo folder. Prometheus scrapes their outcomes.
+
+00:07.750 --> 00:12.500
+The dashboard tracks the recorded requests and token reservations.
