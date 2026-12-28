@@ -1,0 +1,33 @@
+{
+	admin off
+	persist_config off
+}
+
+:8080 {
+	header X-Content-Type-Options nosniff
+	redir /grafana /grafana/d/agent-chaos-lab 302
+
+	handle /grafana/* {
+		@query {
+			method POST
+			path /grafana/api/ds/query
+		}
+		handle @query {
+			reverse_proxy grafana:3000
+		}
+		@read method GET HEAD
+		handle @read {
+			reverse_proxy grafana:3000
+		}
+		handle {
+			respond 405
+		}
+	}
+
+	handle {
+		root * /srv
+		file_server {
+			hide .nojekyll CNAME
+		}
+	}
+}

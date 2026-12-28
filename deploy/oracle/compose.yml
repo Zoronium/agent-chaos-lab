@@ -1,0 +1,41 @@
+services:
+  metrics:
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:13.4.1
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      GF_SERVER_ROOT_URL: https://chaos-lab.advaitjain.com/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_EXPLORE_ENABLED: "false"
+      GF_UNIFIED_ALERTING_ENABLED: "false"
+      GF_LIVE_MAX_CONNECTIONS: "0"
+    volumes:
+      - grafana-data:/var/lib/grafana
+  site:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    mem_limit: 64m
+    volumes:
+      - ./docs:/srv:ro
+      - ./deploy/oracle/site.Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      default: {}
+      web:
+        aliases: [chaos-lab-site]
+
+networks:
+  default:
+    internal: true
+  web:
+    external: true
+
+volumes:
+  grafana-data:
