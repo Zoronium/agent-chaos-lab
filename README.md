@@ -1,6 +1,6 @@
 # Agent Chaos Lab
 
-[Benchmark and Grafana demo](https://zoronium.github.io/agent-chaos-lab/)
+[Benchmark results](BENCHMARK.md#same-model-support-comparison) · [Grafana demo](#run-the-grafana-demo) · [Download the demo bundle](https://github.com/Zoronium/agent-chaos-lab/releases/tag/v0.1.0)
 
 Discover a fault sequence that breaks a simulated agent workflow, reduce it, and run it as a regression check. The scripted and replay modes need no API keys, model downloads, or network access at runtime.
 
@@ -162,6 +162,10 @@ The native runner serves the same dashboard on port 3300 and runs Prometheus and
 
 ### Run the Grafana demo
 
+The recording shows a fresh dashboard, the first Prometheus scrape of the saved reports, and the request and token counters.
+
+![Grafana recording of the held-out outage outcomes, fired faults, and token budget](docs/assets/grafana-demo.gif)
+
 Seed a dedicated demo folder with the checked-in crash replay, support replay, and local-model comparison.
 
 ```powershell
@@ -176,4 +180,4 @@ Open [Grafana on localhost](http://127.0.0.1:3300/d/agent-chaos-lab). To show th
 
 Scripted search sends zero model requests and enforces one execution budget across the clean control, discovery, and reduction. The default is 64 and the CLI maximum is 256. Search only claims deletion minimality after checking each single removal.
 
-The [board](BOARD.md#final) tracks the remaining fixtures, process faults, and publication work.
+The [board](BOARD.md#final) records the implementation milestones.

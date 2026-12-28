@@ -24,4 +24,4 @@
 - [x] Add before-commit and after-commit crash scenarios with fresh-session restart. Add a simulated tool partition.
 - [x] Run repeated Pi and Claude Code replay and local inference trials with shared request and token caps.
 - [x] Save raw traces, comparative results, and the launch article in the project.
-- [ ] Publish the launch article and benchmark to an external destination.
+- [x] Publish the launch article, benchmark, and Grafana demo on GitHub.

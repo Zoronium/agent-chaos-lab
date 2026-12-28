@@ -24,4 +24,4 @@ Start with one side effect your workflow must never duplicate. Make its ground t
 
 ## One model, four lanes
 
-We then ran Pi, Claude Code, Harness² with Pi, and a fixed-key Pi control through the same support workflow with one local Qwen model. Pi and Claude Code duplicated the refund on all three held-out outage trials. Harness² selected the stable-key policy and matched the fixed-key control. Both completed all three without a duplicate. The comparison reserved 15,762 tokens under a hard cap of 43,008. [See the benchmark and Grafana demo](https://zoronium.github.io/agent-chaos-lab/)
+We then ran Pi, Claude Code, Harness² with Pi, and a fixed-key Pi control through the same support workflow with one local Qwen model. Pi and Claude Code duplicated the refund on all three held-out outage trials. Harness² selected the stable-key policy and matched the fixed-key control. Both completed all three without a duplicate. The comparison reserved 15,762 tokens under a hard cap of 43,008. [See the benchmark](BENCHMARK.md#same-model-support-comparison) · [Watch the Grafana demo](README.md#run-the-grafana-demo)
