@@ -1,6 +1,6 @@
 # Agent Chaos Lab
 
-[Benchmark results](BENCHMARK.md#same-model-support-comparison) · [Grafana demo](#run-the-grafana-demo) · [Download the demo bundle](https://github.com/Zoronium/agent-chaos-lab/releases/tag/v0.1.0)
+[Watch the Grafana demo](https://chaos-lab.advaitjain.com/#grafana) · [Benchmark results](BENCHMARK.md#same-model-support-comparison) · [Download the demo bundle](https://github.com/Zoronium/agent-chaos-lab/releases/tag/v0.1.0)
 
 Discover a fault sequence that breaks a simulated agent workflow, reduce it, and run it as a regression check. The scripted and replay modes need no API keys, model downloads, or network access at runtime.
 
